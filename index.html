@@ -8,10 +8,11 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='20'%20fill='%230a0a0a'/%3E%3Ctext%20x='50'%20y='70'%20font-family='monospace'%20font-size='56'%20font-weight='bold'%20fill='%23F08020'%20text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#0a0a0a;--fg:#e8e6dd;--dim:#76766e;--line:#222220;
     --orange:#F08020;--cyan:#2BDBE2;--magenta:#E0249A;--lime:#BFFF01;--amber:#FFB228;--mint:#00f5c4;--red:#C5291C;--burnt:#E8743A;
+    --brach:#ffd21a;--pulv:#b07a52;--kamp:#e6ff1a;--stomp:#d6409f;--demul:#19d9c8;--drex:#ff2785;--snadpad:#ffb020;--stompii:#93ecc9;--reese:#2d6cff;
     --kw:#A375F7;--str:#83DD3F;--fn:#2BDBE2;--com:#5f5f57;}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;scrollbar-gutter:stable}
@@ -55,6 +56,9 @@
   .feat li::before{content:'▸';position:absolute;left:0;color:var(--ac)}
   .open{align-self:start;white-space:nowrap;text-decoration:none;font-size:13px;letter-spacing:2px;text-transform:uppercase;
     color:var(--ac);border:1px solid var(--ac);padding:11px 20px;border-radius:6px;display:inline-block;transition:background .12s,color .12s}
+  .elem{position:absolute;z-index:7;top:12px;right:12px;width:44px;height:44px;display:flex;align-items:flex-start;justify-content:center;font-family:'Anton',sans-serif;font-size:29px;line-height:1;color:var(--ac);border:2px solid var(--ac);border-radius:6px;padding-top:7px;background:rgba(7,7,7,.72);box-shadow:0 0 18px -6px var(--ac);pointer-events:none}
+  .elem sup{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;vertical-align:top;margin-left:1px}
+  .open.soon{color:var(--dim);border-color:var(--line);cursor:default;opacity:.85}
   .open:hover{background:var(--ac);color:#0a0a0a}
 
   footer{margin-top:72px;border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--dim);letter-spacing:1px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
@@ -172,14 +176,6 @@
 <div id="margins" aria-hidden="true"></div>
 <audio id="bg" style="display:none"></audio>
 <button id="snd" aria-label="Mute audio" title="Mute audio">&#9834; MUTE AUDIO</button>
-<div id="mapbtn" role="button" tabindex="0" title="The signal map">&#9671; SIGNAL MAP</div>
-<div id="map" aria-hidden="true">
-  <canvas id="maprain" aria-hidden="true"></canvas>
-  <div class="maphead">
-    <div id="mapclose" role="button" tabindex="0">&larr; BACK</div>
-  </div>
-  <div class="mapstage" id="mapstage"></div>
-</div>
 
 <div class="wrap">
   <header>
@@ -201,48 +197,93 @@
   <div id="apps"></div>
 
   <footer>
-    <div>SNAD.INDUSTRIES v1.0.0 &nbsp;//&nbsp; modules loaded</div>
+    <div>SNAD.INDUSTRIES v1.3.0 &nbsp;//&nbsp; modules loaded</div>
     <div><a href="https://www.audiotool.com/user/sandburgen" target="_blank" rel="noopener">audiotool.com/user/sandburgen</a></div>
   </footer>
 </div>
 
 <script>
 const apps=[
-  {file:"cover-snampler.html", name:"snampler", kind:"sample rig", ac:"--burnt", voice:"voice-snampler.mp3", len:4.83,
+  {file:"cover-snampler.html", name:"snampler", sym:"Sn", kind:"sample rig", ac:"--burnt", voice:"voice-snampler.mp3", len:4.83,
    say:"Feed it a moment. It returns a thousand smaller ones.",
    url:"https://snadbreugen.github.io/snampler/",
    desc:"A sample rig: load a WAV, write melodies in the piano roll, then shape and granulate the sound. Import and export run straight through the Audiotool timeline.",
    feat:["Load WAVs from disk or straight from the Audiotool timeline","Write melodies in the piano roll","Shape the sound with effects and granular synthesis","Import MIDI from disk or the Audiotool timeline","Export the result back into the Audiotool timeline"]},
-  {file:"cover-drecksler.html", name:"the drecksler", kind:"vocal workbench", ac:"--red", voice:"voice-drecksler.mp3", len:8.75,
+  {file:"cover-drecksler.html", name:"the drecksler", sym:"Ds", kind:"vocal workbench", ac:"--red", voice:"voice-drecksler.mp3", len:8.75,
    say:"What enters as a voice leaves as a signal. This is not a loss.",
    url:"https://snadbreugen.github.io/the-drecksler/",
    desc:"A single-purpose vocal workbench that takes your voice from raw recording to a finished loop. Record, chop, tune and finalize, with native Audiotool integration for timeline import, carrier audio, and direct transmission.",
    feat:["Editor: record, drop a WAV, or import from the Audiotool timeline, then trim, cut, reverse, normalize and EQ","Chopper: rearrange slices on a grid or mark your own free cuts, with effects per chop","Tune: snap to key in Hard, Soft, Robot or Vocoder mode","Vocoder carrier: feed it a chord, mono, noise, or a bounced Audiotool timeline","Finalizer: mastering presets that polish and widen, or add crush and dirt","Export: render to WAV, or transmit straight back into your Audiotool library"]},
-  {file:"cover-tonefall.html", name:"tonefall", kind:"music game", ac:"--amber", voice:"voice-tonefall.mp3", len:4.6,
+  {file:"cover-tonefall.html", name:"tonefall", sym:"Tf", kind:"music game", ac:"--amber", voice:"voice-tonefall.mp3", len:4.6,
    say:"Game systems active. Productivity will resume shortly.",
    url:"https://snadbreugen.github.io/tonefall-audiotool/",
    desc:"A browser music game where falling blocks build looping melodies on a grid. Add FX, then send your loop to Audiotool as MIDI, Tonematrix or audio.",
    feat:["Playable music game where falling blocks build looping melodies","Two look modes: classic Tonematrix mono or full colour","FX gestures: long delay, wash, tape stop, transpose, chord stab","8-bit chiptune voice","Send your loop to Audiotool as MIDI, Tonematrix or audio"]},
-  {file:"cover-matrix.html", name:"matrix evolutions", kind:"arpeggiator", ac:"--magenta", voice:"voice-matrix.mp3", len:5.3,
+  {file:"cover-matrix.html", name:"matrix evolutions", sym:"Mt", kind:"arpeggiator", ac:"--magenta", voice:"voice-matrix.mp3", len:5.3,
    say:"Pattern engine online. Your chords now belong to the sequence.",
    url:"https://snadbreugen.github.io/Matrix-Evolutions/",
    desc:"Draw chords in a piano roll and turn them into arpeggios written straight into your Audiotool project. Configurable direction, rate, octaves, gate and repeat.",
    feat:["Draw chords in a piano roll","Turns them into arpeggios written into your project","Direction, rate, octaves, gate and repeat, all configurable","Works with Heisenberg, Pulverisateur, Bassline and Space"]},
-  {file:"cover-colorguy.html", name:"the color guy", kind:"color tool", ac:"--cyan", voice:"voice-colorguy.mp3", len:5.07,
+  {file:"cover-colorguy.html", name:"the color guy", sym:"Co", kind:"color tool", ac:"--cyan", voice:"voice-colorguy.mp3", len:5.07,
    say:"Chromatic compliance initiated. Resistance is colorless.",
    url:"https://snadbreugen.github.io/colorizateur/",
    desc:"Recolor every cable, region and mixer strip in your project at once. Pick colors by hand, load a preset or simply randomize.",
    feat:["Bulk recolor cables, regions and mixer strips in one pass","Groups devices into four families (Synths, Drums, Audio, VST)","Presets, randomize, or pick your favorite 3 colors","Undo to revert the last apply"]},
-  {file:"cover-packmidi.html", name:"pack midi", kind:"midi export", ac:"--orange", voice:"voice-packmidi.mp3", len:4.6,
+  {file:"cover-packmidi.html", name:"pack midi", sym:"Pa", kind:"midi export", ac:"--orange", voice:"voice-packmidi.mp3", len:4.6,
    say:"Extraction authorized. Your notes are leaving the building.",
    url:"https://snadbreugen.github.io/pack-midi/",
    desc:"Export your Audiotool note tracks as standard MIDI files, one at a time or all at once. BPM is baked in, and Machiniste drums map to GM notes.",
    feat:["Export note tracks as standard .MID files","One track at a time, or all at once","Tempo (BPM) baked into every file","Machiniste drums mapped to GM drum notes","Files named by instrument"]},
-  {file:"cover-vault.html", name:"at vault", kind:"backup / transfer", ac:"--lime", voice:"voice-vault.mp3", len:5.33,
+  {file:"cover-vault.html", name:"at vault", sym:"Av", kind:"backup / transfer", ac:"--lime", voice:"voice-vault.mp3", len:5.33,
    say:"Vault access granted. Nothing is ever truly terminated.",
    url:"https://snadbreugen.github.io/at-vault/",
    desc:"Export any Audiotool project to a file and import it back any time. Your own backup and transfer vault for projects.",
-   feat:["Export any Audiotool project to a file","Import it back any time","Your own backup and transfer vault"]}
+   feat:["Export any Audiotool project to a file","Import it back any time","Your own backup and transfer vault"]},
+  {file:"cover-brachinski.html", name:"brachinski", sym:"Br", kind:"drum synth", ac:"--brach", voice:"voice-brachinski.mp3", len:6.48,
+   say:"Impact conjured from nothing. Each one was yours before you made it.",
+   url:"https://snadbreugen.github.io/Brachinski/",
+   desc:"A drum synth built from pure synthesis, no samples inside. Six sound sets, twelve effects and a finalizer. Play it straight from the Audiotool piano roll, or run it as an FMX plugin or a VST.",
+   feat:["Six sound sets, from classic kits to kick and rim labs","Twelve effects plus a finalizer","Switchable skins","Play it straight from the Audiotool piano roll","Also available as an FMX plugin and a VST"]},
+  {file:"cover-kamphof.html", name:"kamphof", sym:"Kh", kind:"analog polysynth", ac:"--kamp", voice:"voice-kamphof.mp3", len:7.05,
+   say:"Something hums before you arrive. It was never empty, only patient.",
+   note:"In Audiotool",
+   desc:"A virtual analog polysynth for soundtrack pads, warm basses, keys and leads. A built-in arpeggiator syncs to your song with swing and accent, VINTAGE lets every voice drift like old hardware, and tape saturation adds warmth. Comes with 36 presets.",
+   feat:["Pads, basses, keys and leads","Song-synced arpeggiator with swing and accent","VINTAGE drift per voice","Tape saturation","36 presets in six categories"]},
+  {file:"cover-stompinski.html", name:"stompinski", sym:"Si", sup:"1", kind:"pedalboard fx", ac:"--stomp", voice:"voice-stompinski.mp3", len:7.21,
+   say:"A line of small machines. What passes through is never returned the same.",
+   note:"In Audiotool",
+   desc:"Five stompboxes in one row, like a real pedalboard: ROBO, MOD, RESONATOR, DELAY and IR VERB. Drag the pedals to reorder them, and switch each one between insert and send. MOD brings seven modulation types, RESONATOR has its own playable keyboard.",
+   feat:["Five pedals: ROBO, MOD, RESONATOR, DELAY, IR VERB","Drag to reorder the chain","Insert or send per pedal","Seven modulation types in MOD","RESONATOR with a playable keyboard"]},
+  {file:"cover-demulsion-rack.html", name:"demulsion rack", sym:"Dr", kind:"modular granular", ac:"--demul", voice:"voice-demulsion-rack.mp3", len:6.22,
+   say:"Hand over something whole. It comes back as the dust it always was.",
+   note:"In progress",
+   desc:"A semi-modular granular rack. It captures your audio in time with the song, two zones pull grains from the loop with their own pitch, and patch cables route them through arp, delay and reverb modules.",
+   feat:["Captures audio in time with the song","Two grain zones with their own pitch","Patch cables between modules","Arp, delay and reverb modules"]},
+  {file:"cover-pulvball.html", name:"pulvball", sym:"Pb", kind:"pinball", ac:"--pulv", voice:"voice-pulvball.mp3", len:7.84,
+   say:"Set the small thing loose. It falls the way it must, and calls it a choice.",
+   url:"https://snadbreugen.github.io/pulvball/",
+   desc:"Pinball in the look of the Audiotool Pulverisateur, scored by an endless live mix from the Pulvball album. Hidden mini games, unlockable tables and a global highscore. Plays on phone and desktop.",
+   feat:["Pinball in the Pulverisateur look","Scored by an endless live mix","Hidden mini games","Unlockable tables","Global highscore"]},
+  {file:"cover-drex-mb.html", name:"drex-mb", sym:"Db", kind:"mobile vocal recorder", ac:"--drex", voice:"voice-drex-mb.mp3", len:6.90,
+   say:"Speak into the glass. What you call a voice, it keeps as evidence.",
+   url:"https://snadbreugen.github.io/drex-mb/",
+   desc:"Record your voice on the phone and shape it with strong effects and simple mastering. Import loops from the Audiotool library and upload finished takes as WAV. Made for the phone, runs on desktop too.",
+   feat:["Record vocals on the phone","Strong effects","Simple mastering","Import loops from the Audiotool library","Upload finished takes as WAV"]},
+  {file:"cover-snadpad.html", name:"snadpad", sym:"Sp", kind:"xy effect pad", ac:"--snadpad", voice:"voice-snadpad.mp3", len:7.76,
+   say:"A field of small outcomes. Choose one, and the rest quietly rearrange.",
+   note:"In Audiotool",
+   desc:"An XY pad full of effect specimens. Move and the nearby ones blend and bend. Set your own points, then let RUN travel the route in time with your song.",
+   feat:["Effect specimens on an XY pad","Nearby specimens blend and bend","Set your own points","RUN travels the route in time","Build and save your own sets"]},
+  {file:"cover-stompinski-ii.html", name:"stompinski ii", sym:"Si", sup:"2", kind:"dirt pedalboard", ac:"--stompii", voice:"voice-stompinski-ii.mp3", len:7.68,
+   say:"The line runs longer now, and each step means it worse. Follow it anyway.",
+   note:"In Audiotool",
+   desc:"The dry sister of STOMPINSKI. Seven pedals for shaping and wrecking your sound: DIST, CRUSH, FILTER, EQ, PITCH, TRANS and LOFI.",
+   feat:["Seven pedals: DIST, CRUSH, FILTER, EQ, PITCH, TRANS, LOFI","Drag to reorder the chain","Insert or send per pedal","The dry, dirty counterpart to STOMPINSKI"]},
+  {file:"cover-christopher-reese.html", name:"christopher reese", sym:"Re", kind:"reese bass synth", ac:"--reese", voice:"voice-christopher-reese.mp3", len:10.40,
+   say:"Two natures that never agree, folded into one. Mild on the surface, the floor still trembles.",
+   note:"In Audiotool",
+   desc:"A Reese bass synth in a Superman panel. Two detuned saw engines fight into a moving filter, with scream, dirt and squash on top. Built as an FMX plugin for Audiotool.",
+   feat:["Two detuned saw engines","Moving filter with scream and dirt","Squash and motion shaping","Superman-styled panel","FMX plugin for Audiotool"]}
 ];
 
 const host=document.getElementById("apps");
@@ -250,14 +291,14 @@ apps.forEach(a=>{
   const sec=document.createElement("section");
   sec.className="app"; sec.style.setProperty("--ac",`var(${a.ac})`);
   sec.innerHTML=`
-    <div class="frame"><div class="say"></div><iframe loading="lazy" title="${a.name}" src="${a.file}" scrolling="no"></iframe></div>
+    <div class="frame"><div class="say"></div>${a.sym?`<span class="elem" aria-hidden="true">${a.sym}${a.sup?`<sup>${a.sup}</sup>`:""}</span>`:""}<iframe loading="lazy" title="${a.name}" src="${a.file}" scrolling="no"></iframe></div>
     <div class="meta">
       <div>
         <div class="mhead"><span class="mname">${a.name.toUpperCase()}</span><span class="mkind">${a.kind}</span></div>
         <div class="mdesc">${a.desc}</div>
         <ul class="feat">${a.feat.map(f=>`<li>${f}</li>`).join("")}</ul>
       </div>
-      <a class="open" href="${a.url}" target="_blank" rel="noopener">Open ↗</a>
+      ${a.url?`<a class="open" href="${a.url}" target="_blank" rel="noopener">Open ↗</a>`:`<span class="open soon">${a.note||"In Audiotool"}</span>`}
     </div>`;
   if(a.voice){
     const frame=sec.querySelector(".frame");
@@ -332,7 +373,7 @@ function beginSpeak(el){
   el.addEventListener("error",done,{once:true});
 }
 window.__isSpeaking=()=>_speaking;
-// short harsh "denied / busy" blip (a tone, not a voice — may overlap speech)
+// short harsh "denied / busy" blip (a tone, not a voice - may overlap speech)
 function errorBlip(){
   try{
     const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
@@ -509,7 +550,7 @@ function marginPip(pan){
     [["var","lang"],["prop",".dutch"],["op"," = "],["kw","false"],["com","  // never"]],
     [["var","flow"],["op"," = "],["str","\"one step at a time\""]],
     [["var","feedback"],["op"," = "],["str","\"honest, no fallbacks\""]],
-    [["com","// codophobia — handle with care"]],
+    [["com","// codophobia - handle with care"]],
     [["var","brand"],["prop",".colour"],["op"," = "],["str","\"the void\""]],
     [["var","orange"],["op"," = "],["str","\"already taken\""]],
     [["var","os"],["op"," = "],["str","\"windows + vscode\""]],
@@ -523,7 +564,7 @@ function marginPip(pan){
     [["com","// snad wants a 'go' before I start coding"]],
     [["com","// always ask for a go"]],
     [["var","snad"],["prop",".dislikes"],["op"," = "],["str","\"cowboy coding\""]],
-    [["com","// codophobia — thinks one bug could endanger world peace"]],
+    [["com","// codophobia - thinks one bug could endanger world peace"]],
     [["var","snad"],["prop",".reviews"],["op"," = "],["str","\"every pixel\""]],
     [["com","// step by step, or not at all"]]
   ];
@@ -655,7 +696,7 @@ function start(){                                  // called by LIGHTS ON
 }
 function setIcon(){ btn.innerHTML="&#9834; MUTE AUDIO"; btn.style.color="var(--cyan)"; }
 
-// the mute button refuses — plays the denial voice + a warning, music keeps going
+// the mute button refuses - plays the denial voice + a warning, music keeps going
 const denyWarn=document.createElement("div");
 denyWarn.className="denywarn";
 denyWarn.innerHTML='MUTE REQUEST <span class="blink">DENIED</span>.<br>THE SIGNAL CONTINUES.';
@@ -683,7 +724,7 @@ try{ loadBuffer(); }catch(e){}   // pre-decode morast.flac on the start screen (
 ["voice-idle-dry.mp3","voice-idle.mp3","voice-mute.mp3"].forEach(f=>{ try{ const a=new Audio(); a.preload="auto"; a.src=f; a.load(); }catch(e){} });
 setIcon();
 
-// iOS/WebKit cuts audio hard on screen-off — a fade isn't enough. Stop the source and
+// iOS/WebKit cuts audio hard on screen-off - a fade isn't enough. Stop the source and
 // close the context immediately on any exit signal; rebuild + fade back in on return.
 function _hardSilence(){
   try{ if(srcNode){ try{srcNode.stop();}catch(e){} try{srcNode.disconnect();}catch(e){} srcNode=null; } }catch(e){}
@@ -732,7 +773,7 @@ function tubeSound(){
     const nHP=ac.createBiquadFilter(); nHP.type="highpass"; nHP.frequency.value=2600;
     const nGain=ac.createGain(); nGain.gain.value=0.0001;
     noise.connect(nHP); nHP.connect(nGain); nGain.connect(master);
-    // flicker bursts [start, dur, amp] — synced to the visual tubeOn
+    // flicker bursts [start, dur, amp] - synced to the visual tubeOn
     const bursts=[[0.00,0.05,0.55],[0.08,0.04,0.95],[0.13,0.03,0.25],[0.20,0.05,1.0],[0.25,0.03,0.35],[0.32,0.05,0.85],[0.40,0.04,0.5],[0.47,0.05,0.95],[0.60,0.08,0.6],[0.72,0.12,0.7]];
     bursts.forEach(b=>{const s=t+b[0],dur=b[1],a=b[2];
       humGain.gain.setValueAtTime(0.0001,s); humGain.gain.exponentialRampToValueAtTime(0.26*a+0.001,s+0.005); humGain.gain.exponentialRampToValueAtTime(0.0001,s+dur);
@@ -740,7 +781,7 @@ function tubeSound(){
     });
     // settle into faint steady buzz, then off
     humGain.gain.setValueAtTime(0.0001,t+0.86); humGain.gain.exponentialRampToValueAtTime(0.05,t+0.96); humGain.gain.exponentialRampToValueAtTime(0.0001,t+1.5);
-    // the switch — dry electrical relay snap (no pitch)
+    // the switch - dry electrical relay snap (no pitch)
     const rN=Math.floor(ac.sampleRate*0.03), rbuf=ac.createBuffer(1,rN,ac.sampleRate), rd=rbuf.getChannelData(0);
     for(let i=0;i<rN;i++) rd[i]=(Math.random()*2-1)*Math.pow(1-i/rN,6);
     const rk=ac.createBufferSource(); rk.buffer=rbuf;
@@ -778,7 +819,7 @@ function tubeSound(){
   let mx=null,my=null,touch=false,appear=0;
   addEventListener("pointermove",e=>{ if(e.pointerType==="touch"){touch=true;return;} mx=e.clientX; my=e.clientY; },{passive:true});
   addEventListener("touchstart",()=>{touch=true;},{passive:true});
-  // banners are iframes that swallow mousemove — relay the cursor from inside them
+  // banners are iframes that swallow mousemove - relay the cursor from inside them
   function wireIframe(ifr){
     try{
       const win=ifr.contentWindow; if(!win) return;
@@ -963,7 +1004,7 @@ if(starter){
       else if(besideClicks===2) playGlitchVoice("voice-idle.mp3", {grit:0.18, crush:0.22, crushBits:6});   // chorus + light bitcrush
       else                      playGlitchVoice("voice-idle.mp3", {grit:0.28, crush:0.5, crushBits:4, drops:6}); // heavy crush + dropouts
     } else if(besideClicks===4){
-      powerDownSound(); starter.classList.add("blackout");     // lights out — switch stays, barely
+      powerDownSound(); starter.classList.add("blackout");     // lights out - switch stays, barely
     }
   });
   (sw||starter).addEventListener("click",(e)=>{
@@ -1020,163 +1061,6 @@ function cinematicIntro(){
   }catch(e){ document.documentElement.style.overflow=""; }
 }
 </script>
-<script>
-(function(){
-  var NS="http://www.w3.org/2000/svg";
-  var btn=document.getElementById('mapbtn'),map=document.getElementById('map'),close=document.getElementById('mapclose'),stage=document.getElementById('mapstage');
-  if(!btn||!map) return;
-  // access gate: the map stays hidden for the public; reveal only via a secret URL.
-  var KEY="signalmap";
-  function check(){ var h=(location.hash||"").replace("#","").toLowerCase(), q=(location.search||"").toLowerCase(); if(h===KEY||q.indexOf(KEY)>=0) document.body.classList.add("mapunlocked"); }
-  check(); window.addEventListener("hashchange",check);
-  var built=false;
-  var HUB="<svg class=\"atlogo\" viewBox=\"0 0 2971 462\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"atgloss\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0%\" stop-color=\"#cfe9ee\"/><stop offset=\"42%\" stop-color=\"#eafaff\"/><stop offset=\"50%\" stop-color=\"#ffffff\"/><stop offset=\"58%\" stop-color=\"#eafaff\"/><stop offset=\"100%\" stop-color=\"#cfe9ee\"/><animateTransform attributeName=\"gradientTransform\" type=\"translate\" values=\"-0.7 0;0.7 0;-0.7 0\" dur=\"6s\" repeatCount=\"indefinite\"/></linearGradient><linearGradient id=\"atrefl\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#fff\" stop-opacity=\".22\"/><stop offset=\"70%\" stop-color=\"#fff\" stop-opacity=\"0\"/></linearGradient><mask id=\"atmask\"><rect x=\"0\" y=\"0\" width=\"2971\" height=\"462\" fill=\"url(#atrefl)\"/></mask></defs><path d=\"M183.376 96.0993C284.683 96.0993 366.761 177.819 366.761 278.69V413.201C366.761 439.711 345.154 461.229 318.53 461.229L315.08 461.106C298.237 459.936 283.73 450.131 276.114 436.178C248.926 452.073 217.22 461.229 183.376 461.229C82.0717 461.227 0.00182598 379.451 0 278.638C3.343e-09 177.823 82.0706 96.101 183.376 96.0993ZM183.438 192.199C135.492 192.199 96.5677 230.894 96.5677 278.69C96.5677 326.487 135.436 365.13 183.438 365.13C231.439 365.129 270.299 326.43 270.299 278.69C270.299 230.951 231.439 192.2 183.438 192.199Z\" fill=\"url(#atgloss)\"/><path d=\"M728.325 96.0993C754.949 96.0993 776.555 117.609 776.556 144.118V278.638C776.554 379.452 694.477 461.229 593.171 461.229L588.556 461.167C489.491 458.669 409.911 377.932 409.91 278.638V144.118C409.911 117.611 431.51 96.1013 458.132 96.0993C484.755 96.0993 506.361 117.609 506.363 144.118V278.638C506.364 326.376 545.232 365.13 593.233 365.13C641.233 365.128 680.092 326.432 680.094 278.638V144.118C680.095 117.609 701.702 96.0994 728.325 96.0993Z\" fill=\"url(#atgloss)\"/><path d=\"M1552.6 96.0993C1653.91 96.0993 1735.99 177.819 1735.99 278.69C1735.99 379.562 1653.85 461.229 1552.6 461.229C1451.35 461.227 1369.22 379.505 1369.22 278.69C1369.22 177.876 1451.29 96.101 1552.6 96.0993ZM1552.6 192.199C1504.66 192.2 1465.74 230.895 1465.74 278.69C1465.74 326.485 1504.6 365.128 1552.6 365.13C1600.6 365.13 1639.47 326.43 1639.47 278.69C1639.47 230.951 1600.55 192.199 1552.6 192.199Z\" fill=\"url(#atgloss)\"/><path d=\"M2237.28 96.0993C2338.59 96.101 2420.66 177.82 2420.66 278.69C2420.66 379.561 2338.59 461.227 2237.28 461.229C2136.03 461.229 2053.9 379.506 2053.9 278.69C2053.9 177.875 2135.98 96.0993 2237.28 96.0993ZM2237.28 192.199C2189.34 192.199 2150.41 230.894 2150.41 278.69C2150.41 326.487 2189.28 365.13 2237.28 365.13C2285.28 365.128 2324.14 326.429 2324.14 278.69C2324.14 230.952 2285.28 192.2 2237.28 192.199Z\" fill=\"url(#atgloss)\"/><path d=\"M2647.2 96.0993C2748.51 96.101 2830.58 177.82 2830.58 278.69C2830.58 379.561 2748.51 461.227 2647.2 461.229C2545.95 461.229 2463.82 379.506 2463.82 278.69C2463.82 177.875 2545.89 96.0993 2647.2 96.0993ZM2647.2 192.199C2599.26 192.199 2560.33 230.894 2560.33 278.69C2560.33 326.487 2599.2 365.13 2647.2 365.13C2695.2 365.128 2734.06 326.429 2734.06 278.69C2734.06 230.952 2695.2 192.2 2647.2 192.199Z\" fill=\"url(#atgloss)\"/><path d=\"M1277.85 144.171C1304.48 144.172 1326.08 165.69 1326.08 192.199V413.201C1326.08 439.71 1304.48 461.219 1277.85 461.22C1251.17 461.22 1229.62 439.711 1229.62 413.201V192.199C1229.62 165.689 1251.23 144.171 1277.85 144.171Z\" fill=\"url(#atgloss)\"/><path d=\"M1827.37 6.83382e-08C1854 0.000273286 1875.6 21.5102 1875.6 48.0189V96.0377H1962.47C1989.09 96.0377 2010.7 117.556 2010.7 144.065C2010.7 170.574 1989.09 192.084 1962.47 192.084L1875.66 192.199V278.69C1875.66 326.43 1914.53 365.13 1962.53 365.13C1989.15 365.131 2010.75 386.637 2010.75 413.201C2010.75 439.766 1989.15 461.218 1962.53 461.22C1861.28 461.22 1779.14 379.505 1779.14 278.69V48.0189C1779.14 21.51 1800.75 6.99994e-08 1827.37 6.83382e-08Z\" fill=\"url(#atgloss)\"/><path d=\"M1138.23 1.11316e-07C1164.91 0.00208704 1186.46 21.5113 1186.46 48.0189V278.629C1186.46 379.444 1104.39 461.167 1003.08 461.167H998.351C899.285 458.67 819.705 377.931 819.704 278.69C819.704 177.875 901.774 96.0993 1003.08 96.0993C1034.5 96.0994 1064.05 103.965 1089.94 117.837V48.0189C1089.94 21.51 1111.55 1.1298e-07 1138.23 1.11316e-07ZM1003.08 192.137C955.08 192.137 916.212 230.835 916.21 278.629C916.21 326.425 955.078 365.068 1003.08 365.068C1051.08 365.068 1089.94 326.368 1089.94 278.629C1089.94 230.891 1051.08 192.138 1003.08 192.137Z\" fill=\"url(#atgloss)\"/><path d=\"M2921.96 0C2948.64 -1.64838e-09 2970.19 21.51 2970.19 48.0189V413.149C2970.19 439.658 2948.58 461.167 2921.96 461.167L2919.48 461.159C2893.96 459.873 2873.73 438.883 2873.73 413.201V48.0189C2873.68 21.5113 2895.28 0.00206299 2921.96 0Z\" fill=\"url(#atgloss)\"/><path d=\"M1277.85 1.02605e-07C1304.48 0.0015143 1326.07 21.511 1326.08 48.0189C1326.08 74.5276 1304.48 96.0362 1277.85 96.0377H1275.37C1249.85 94.7512 1229.62 73.7602 1229.62 48.0804C1229.62 21.5707 1251.23 1.04267e-07 1277.85 1.02605e-07Z\" fill=\"url(#atgloss)\"/><g transform=\"translate(0,560)\" mask=\"url(#atmask)\" opacity=\".45\"><g transform=\"translate(0,462) scale(1,-1)\"><path d=\"M183.376 96.0993C284.683 96.0993 366.761 177.819 366.761 278.69V413.201C366.761 439.711 345.154 461.229 318.53 461.229L315.08 461.106C298.237 459.936 283.73 450.131 276.114 436.178C248.926 452.073 217.22 461.229 183.376 461.229C82.0717 461.227 0.00182598 379.451 0 278.638C3.343e-09 177.823 82.0706 96.101 183.376 96.0993ZM183.438 192.199C135.492 192.199 96.5677 230.894 96.5677 278.69C96.5677 326.487 135.436 365.13 183.438 365.13C231.439 365.129 270.299 326.43 270.299 278.69C270.299 230.951 231.439 192.2 183.438 192.199Z\" fill=\"#F7FEFF\"/><path d=\"M728.325 96.0993C754.949 96.0993 776.555 117.609 776.556 144.118V278.638C776.554 379.452 694.477 461.229 593.171 461.229L588.556 461.167C489.491 458.669 409.911 377.932 409.91 278.638V144.118C409.911 117.611 431.51 96.1013 458.132 96.0993C484.755 96.0993 506.361 117.609 506.363 144.118V278.638C506.364 326.376 545.232 365.13 593.233 365.13C641.233 365.128 680.092 326.432 680.094 278.638V144.118C680.095 117.609 701.702 96.0994 728.325 96.0993Z\" fill=\"#F7FEFF\"/><path d=\"M1552.6 96.0993C1653.91 96.0993 1735.99 177.819 1735.99 278.69C1735.99 379.562 1653.85 461.229 1552.6 461.229C1451.35 461.227 1369.22 379.505 1369.22 278.69C1369.22 177.876 1451.29 96.101 1552.6 96.0993ZM1552.6 192.199C1504.66 192.2 1465.74 230.895 1465.74 278.69C1465.74 326.485 1504.6 365.128 1552.6 365.13C1600.6 365.13 1639.47 326.43 1639.47 278.69C1639.47 230.951 1600.55 192.199 1552.6 192.199Z\" fill=\"#F7FEFF\"/><path d=\"M2237.28 96.0993C2338.59 96.101 2420.66 177.82 2420.66 278.69C2420.66 379.561 2338.59 461.227 2237.28 461.229C2136.03 461.229 2053.9 379.506 2053.9 278.69C2053.9 177.875 2135.98 96.0993 2237.28 96.0993ZM2237.28 192.199C2189.34 192.199 2150.41 230.894 2150.41 278.69C2150.41 326.487 2189.28 365.13 2237.28 365.13C2285.28 365.128 2324.14 326.429 2324.14 278.69C2324.14 230.952 2285.28 192.2 2237.28 192.199Z\" fill=\"#F7FEFF\"/><path d=\"M2647.2 96.0993C2748.51 96.101 2830.58 177.82 2830.58 278.69C2830.58 379.561 2748.51 461.227 2647.2 461.229C2545.95 461.229 2463.82 379.506 2463.82 278.69C2463.82 177.875 2545.89 96.0993 2647.2 96.0993ZM2647.2 192.199C2599.26 192.199 2560.33 230.894 2560.33 278.69C2560.33 326.487 2599.2 365.13 2647.2 365.13C2695.2 365.128 2734.06 326.429 2734.06 278.69C2734.06 230.952 2695.2 192.2 2647.2 192.199Z\" fill=\"#F7FEFF\"/><path d=\"M1277.85 144.171C1304.48 144.172 1326.08 165.69 1326.08 192.199V413.201C1326.08 439.71 1304.48 461.219 1277.85 461.22C1251.17 461.22 1229.62 439.711 1229.62 413.201V192.199C1229.62 165.689 1251.23 144.171 1277.85 144.171Z\" fill=\"#F7FEFF\"/><path d=\"M1827.37 6.83382e-08C1854 0.000273286 1875.6 21.5102 1875.6 48.0189V96.0377H1962.47C1989.09 96.0377 2010.7 117.556 2010.7 144.065C2010.7 170.574 1989.09 192.084 1962.47 192.084L1875.66 192.199V278.69C1875.66 326.43 1914.53 365.13 1962.53 365.13C1989.15 365.131 2010.75 386.637 2010.75 413.201C2010.75 439.766 1989.15 461.218 1962.53 461.22C1861.28 461.22 1779.14 379.505 1779.14 278.69V48.0189C1779.14 21.51 1800.75 6.99994e-08 1827.37 6.83382e-08Z\" fill=\"#F7FEFF\"/><path d=\"M1138.23 1.11316e-07C1164.91 0.00208704 1186.46 21.5113 1186.46 48.0189V278.629C1186.46 379.444 1104.39 461.167 1003.08 461.167H998.351C899.285 458.67 819.705 377.931 819.704 278.69C819.704 177.875 901.774 96.0993 1003.08 96.0993C1034.5 96.0994 1064.05 103.965 1089.94 117.837V48.0189C1089.94 21.51 1111.55 1.1298e-07 1138.23 1.11316e-07ZM1003.08 192.137C955.08 192.137 916.212 230.835 916.21 278.629C916.21 326.425 955.078 365.068 1003.08 365.068C1051.08 365.068 1089.94 326.368 1089.94 278.629C1089.94 230.891 1051.08 192.138 1003.08 192.137Z\" fill=\"#F7FEFF\"/><path d=\"M2921.96 0C2948.64 -1.64838e-09 2970.19 21.51 2970.19 48.0189V413.149C2970.19 439.658 2948.58 461.167 2921.96 461.167L2919.48 461.159C2893.96 459.873 2873.73 438.883 2873.73 413.201V48.0189C2873.68 21.5113 2895.28 0.00206299 2921.96 0Z\" fill=\"#F7FEFF\"/><path d=\"M1277.85 1.02605e-07C1304.48 0.0015143 1326.07 21.511 1326.08 48.0189C1326.08 74.5276 1304.48 96.0362 1277.85 96.0377H1275.37C1249.85 94.7512 1229.62 73.7602 1229.62 48.0804C1229.62 21.5707 1251.23 1.04267e-07 1277.85 1.02605e-07Z\" fill=\"#F7FEFF\"/></g></g></svg><div class=\"hublabel\">STUDIO</div>";
-  var devices=[
-    {name:"snampler",file:"cover-snampler.html",url:"https://snadbreugen.github.io/snampler/",color:"#E8743A",flows:[
-      {dir:"in",label:"Import a WAV straight from the Audiotool timeline to sample."},
-      {dir:"in",label:"Pull MIDI from the timeline to fill the piano roll."},
-      {dir:"out",label:"Export the finished sound back into the timeline."}]},
-    {name:"the drecksler",file:"cover-drecksler.html",url:"https://snadbreugen.github.io/the-drecksler/",color:"#C5291C",flows:[
-      {dir:"in",label:"Import a WAV to rework in the vocal workbench."},
-      {dir:"in",label:"Use a timeline track as the vocoder carrier."},
-      {dir:"out",label:"Transmit the processed WAV back to the studio."}]},
-    {name:"tonefall",file:"cover-tonefall.html",url:"https://snadbreugen.github.io/tonefall-audiotool/",color:"#FFB228",flows:[
-      {dir:"out",label:"Send the loop into your project as MIDI, Tonematrix or audio."}]},
-    {name:"matrix evolutions",file:"cover-matrix.html",url:"https://snadbreugen.github.io/Matrix-Evolutions/",color:"#E0249A",flows:[
-      {dir:"in",label:"Read a sample or carrier from the project."},
-      {dir:"out",label:"Render the arpeggio into the sample library."}]},
-    {name:"the color guy",file:"cover-colorguy.html",url:"https://snadbreugen.github.io/colorizateur/",color:"#2BDBE2",flows:[
-      {dir:"in",label:"Read the project to map its current colors."},
-      {dir:"out",label:"Write the recolored scheme back into the project."}]},
-    {name:"pack midi",file:"cover-packmidi.html",url:"https://snadbreugen.github.io/pack-midi/",color:"#F08020",flows:[
-      {dir:"in",label:"Read the note tracks from your project."},
-      {dir:"out",label:"Export them as a standard .mid file."}]},
-    {name:"at vault",file:"cover-vault.html",url:"https://snadbreugen.github.io/at-vault/",color:"#BFFF01",flows:[
-      {dir:"in",label:"Back up the whole project into a single file."},
-      {dir:"out",label:"Restore a saved project back into the studio."}]},
-    {name:"DREX-LP",file:"cover-drex.html",soon:true,color:"#ffd400",flows:[
-      {dir:"out",label:"Render the stacked loops into your library. Coming soon."}]}
-  ];
-  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e;}
 
-  var W=1280,H=820,cx=640,cy=410,rx=500,ry=300;
-  var angles=[-90,-45,0,45,90,135,180,225];
-  var built=false, dia, svg, tip, hub, rainCtl, raf=0, curScale=1;
-  var nodes=[], visited={}, visitedCount=0, rotating=false, rot=0, rotSpeed=0, ROT_TARGET=0.05;
-
-  function headPts(x,y,dx,dy){var ang=Math.atan2(dy,dx),s=11;return x+","+y+" "+(x-s*Math.cos(ang-0.42))+","+(y-s*Math.sin(ang-0.42))+" "+(x-s*Math.cos(ang+0.42))+","+(y-s*Math.sin(ang+0.42));}
-
-  function makeRain(){
-    var cv=document.getElementById('maprain'); if(!cv) return null;
-    var ctx=cv.getContext('2d');
-    var COLS=["#2BDBE2","#E0249A","#BFFF01","#F08020","#FFB228","#7CFC6A","#b78cff","#E8743A","#ffd400"];
-    var Wp,Hp,dpr,P=[],run=false,r=0;
-    function resize(){dpr=Math.min(2,window.devicePixelRatio||1);Wp=cv.width=innerWidth*dpr;Hp=cv.height=innerHeight*dpr;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
-    resize();window.addEventListener('resize',resize);
-    function spawn(){var fast=Math.random()<0.5;var sp=(fast?3.4:1.1)+Math.random()*(fast?3:1);P.push({x:Math.random()*Wp,y:-10*dpr,vx:((Math.random()-.5)*1.1)*dpr,vy:sp*dpr,s:(fast?3:2)*dpr,col:COLS[(Math.random()*COLS.length)|0],trail:fast?12:4,a:fast?.85:.45});}
-    function draw(){ if(!run)return;
-      ctx.clearRect(0,0,Wp,Hp);
-      if(P.length<38&&Math.random()<0.15)spawn();
-      for(var i=P.length-1;i>=0;i--){var p=P[i];p.x+=p.vx;p.y+=p.vy;for(var tt=p.trail;tt>=0;tt--){var tx=p.x-p.vx*tt,ty=p.y-p.vy*tt;ctx.globalAlpha=p.a*(1-tt/(p.trail+1));ctx.fillStyle=p.col;ctx.fillRect(tx,ty,p.s,p.s);}if(p.y>Hp+20*dpr)P.splice(i,1);}
-      ctx.globalAlpha=1; r=requestAnimationFrame(draw);
-    }
-    return {start:function(){if(run)return;run=true;r=requestAnimationFrame(draw);},stop:function(){run=false;cancelAnimationFrame(r);try{ctx.clearRect(0,0,Wp,Hp);}catch(e){}}};
-  }
-
-  function build(){
-    if(built) return; built=true;
-    dia=document.createElement('div');dia.className='diagram';dia.style.width=W+'px';dia.style.height=H+'px';
-    svg=el('svg',{'class':'arrows',viewBox:'0 0 '+W+' '+H});svg.style.width=W+'px';svg.style.height=H+'px';dia.appendChild(svg);
-    tip=document.createElement('div');tip.className='flowtip';dia.appendChild(tip);
-    devices.forEach(function(dv,i){
-      var nd={dv:dv,baseAngle:angles[i]*Math.PI/180,
-        fs1:0.13+Math.random()*0.07, fs2:0.11+Math.random()*0.07,
-        ph1:Math.random()*6.28, ph2:Math.random()*6.28, ph1b:Math.random()*6.28, ph2b:Math.random()*6.28,
-        x:cx,y:cy,flows:[],wrap:null};
-      var k=dv.flows.length;
-      dv.flows.forEach(function(fl,j){
-        var off=(j-(k-1)/2)*18;
-        var base=el('line',{stroke:dv.color,'stroke-width':2,opacity:dv.soon?0.22:0.3});
-        if(dv.soon) base.setAttribute('stroke-dasharray','7 7');
-        svg.appendChild(base);
-        var flow=null;
-        if(!dv.soon){ flow=el('line',{stroke:dv.color,'stroke-width':2.6,'stroke-dasharray':'4 14','class':'flow '+(fl.dir==='in'?'flow-in':'flow-out')}); svg.appendChild(flow); }
-        var hd=el('polygon',{fill:dv.color,opacity:dv.soon?0.6:1}); svg.appendChild(hd);
-        var dot=el('circle',{r:6,fill:dv.color,'class':'flowdot',opacity:dv.soon?0.75:1}); svg.appendChild(dot);
-        var hit=el('circle',{r:18,fill:'transparent','class':'flowhit'}); svg.appendChild(hit);
-        (function(label,color,dotRef){
-          hit.addEventListener('mouseenter',function(){tip.textContent=label;tip.style.borderLeftColor=color;tip.classList.add('show');tip._dot=dotRef;});
-          hit.addEventListener('mouseleave',function(){tip.classList.remove('show');tip._dot=null;});
-        })(fl.label,dv.color,dot);
-        nd.flows.push({dir:fl.dir,off:off,base:base,flow:flow,head:hd,dot:dot,hit:hit});
-      });
-      var wrap=document.createElement('div');wrap.className='nodewrap';
-      var elNode=document.createElement(dv.soon?'div':'a');elNode.className='node'+(dv.soon?' soon':'');
-      if(!dv.soon){elNode.href=dv.url;elNode.target='_blank';elNode.rel='noopener';}
-      elNode.style.borderColor=dv.color;elNode.style.color=dv.color;elNode.style.animationDelay=(-Math.random()*3.6)+'s';
-      var fr=document.createElement('iframe');fr.src=dv.file+'#play';fr.setAttribute('scrolling','no');fr.title=dv.name;
-      elNode.appendChild(fr);wrap.appendChild(elNode);dia.appendChild(wrap);
-      nd.wrap=wrap;
-      elNode.addEventListener('mouseenter',function(){ if(!visited[dv.name]){visited[dv.name]=1;visitedCount++; if(visitedCount>=devices.length) rotating=true;} });
-      nodes.push(nd);
-    });
-    hub=document.createElement('div');hub.className='hub';hub.style.left=cx+'px';hub.style.top=cy+'px';hub.innerHTML=HUB;dia.appendChild(hub);
-    stage.appendChild(dia);
-    var pulse=function(){var fs=dia.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){try{fs[i].contentWindow.postMessage('snad:play','*');}catch(e){}}};
-    [400,900,1600,2600].forEach(function(t){setTimeout(pulse,t);});
-    rainCtl=makeRain();
-    fit(); window.addEventListener('resize',fit);
-  }
-
-  function fit(){ if(!dia) return; var s=Math.min(innerWidth/W, innerHeight/H)*0.99; if(!isFinite(s)||s<=0)s=1; curScale=s; dia.style.transform='scale('+s+')'; }
-
-  function frame(t){
-    var time=t/1000;
-    // --- slow floating drift of the whole construct (one unit, no fast jitter) ---
-    var rm = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 1;
-    var gx = (Math.sin(time*0.045)*46 + Math.sin(time*0.028+1.3)*22) * rm;   // mainly sideways
-    var gy = (Math.cos(time*0.037)*14 + Math.cos(time*0.021+0.6)*8) * rm;    // a gentle touch vertical
-    var marX = Math.max(0,(innerWidth  - W*curScale)/2);
-    var marY = Math.max(0,(innerHeight - H*curScale)/2);
-    var tx = Math.max(-marX*0.82, Math.min(marX*0.82, gx*curScale));         // never let it clip
-    var ty = Math.max(-marY*0.82, Math.min(marY*0.82, gy*curScale));
-    if(dia) dia.style.transform='translate('+tx+'px,'+ty+'px) scale('+curScale+')';
-    if(rotating){ rotSpeed += (ROT_TARGET-rotSpeed)*0.012; rot += rotSpeed*0.016; }
-    for(var i=0;i<nodes.length;i++){
-      var nd=nodes[i];
-      var br=1+Math.sin(time*0.10+nd.ph1)*0.03;
-      var ang=nd.baseAngle+rot;
-      var bx=cx+rx*br*Math.cos(ang), by=cy+ry*br*Math.sin(ang);
-      nd.x=bx+Math.sin(time*nd.fs1*0.6+nd.ph1)*6+Math.sin(time*nd.fs1*1.1+nd.ph1b)*3;
-      nd.y=by+Math.cos(time*nd.fs2*0.6+nd.ph2)*6+Math.cos(time*nd.fs2*1.1+nd.ph2b)*3;
-      nd.wrap.style.transform='translate('+nd.x+'px,'+nd.y+'px)';
-      var dx=nd.x-cx, dy=nd.y-cy, len=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/len, uy=dy/len, px=-uy, py=ux;
-      var hr=1/Math.sqrt((ux/172)*(ux/172)+(uy/74)*(uy/74));
-      var nr=1/Math.sqrt((ux/132)*(ux/132)+(uy/82)*(uy/82));
-      for(var j=0;j<nd.flows.length;j++){
-        var fw=nd.flows[j], off=fw.off;
-        var sx=cx+ux*hr+px*off, sy=cy+uy*hr+py*off;
-        var ex=nd.x-ux*nr+px*off, ey=nd.y-uy*nr+py*off;
-        fw.base.setAttribute('x1',sx);fw.base.setAttribute('y1',sy);fw.base.setAttribute('x2',ex);fw.base.setAttribute('y2',ey);
-        if(fw.flow){fw.flow.setAttribute('x1',sx);fw.flow.setAttribute('y1',sy);fw.flow.setAttribute('x2',ex);fw.flow.setAttribute('y2',ey);}
-        if(fw.dir==='in') fw.head.setAttribute('points',headPts(ex,ey,ux,uy)); else fw.head.setAttribute('points',headPts(sx,sy,-ux,-uy));
-        var mx=(sx+ex)/2,my=(sy+ey)/2;
-        fw.dot.setAttribute('cx',mx);fw.dot.setAttribute('cy',my);
-        fw.hit.setAttribute('cx',mx);fw.hit.setAttribute('cy',my);
-        if(tip._dot===fw.dot){tip.style.left=mx+'px';tip.style.top=(my-16)+'px';}
-      }
-    }
-    raf=requestAnimationFrame(frame);
-  }
-
-  function openMap(){build();map.classList.add('open');map.setAttribute('aria-hidden','false');document.body.classList.add('maplock');fit();if(rainCtl)rainCtl.start();if(!raf)raf=requestAnimationFrame(frame);}
-  function closeMap(){map.classList.remove('open');map.setAttribute('aria-hidden','true');document.body.classList.remove('maplock');if(rainCtl)rainCtl.stop();if(raf){cancelAnimationFrame(raf);raf=0;}}
-  btn.addEventListener('click',openMap);
-  btn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openMap();}});
-  close.addEventListener('click',closeMap);
-  close.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();closeMap();}});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&map.classList.contains('open'))closeMap();});
-})();
-</script>
 </body>
 </html>
