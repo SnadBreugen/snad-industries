@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geschenkkarte</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--ink:#f4efe6;--dim:#8a877f;--pink:#E0249A;--cyan:#2BDBE2;--lime:#BFFF01;--amber:#FFB228}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Space Mono',monospace;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.scan{position:fixed;inset:0;z-index:20;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);opacity:.35}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.8) 100%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="vig" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+
+<style>
+.stage{position:relative;z-index:5;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.from{position:absolute;top:22px;left:0;right:0;text-align:center;font-family:'VT323',monospace;font-size:22px;letter-spacing:3px;color:var(--dim)}
+.from b{color:var(--ink);font-weight:400}.from i{color:#F08020;font-style:normal}
+.hint{margin-top:34px;text-align:center;font-family:'VT323',monospace;font-size:26px;letter-spacing:3px;color:var(--cyan);animation:blink 1.2s steps(1) infinite;transition:opacity .3s}
+@keyframes blink{50%{opacity:.25}}
+
+/* the package */
+.pkg{position:relative;width:min(300px,70vw);aspect-ratio:1/1;cursor:pointer;border:0;background:none;animation:wobble 3.2s ease-in-out infinite}
+.pkg:focus-visible{outline:3px solid var(--cyan);outline-offset:10px;border-radius:6px}
+@keyframes wobble{0%,100%{transform:rotate(0)}6%{transform:rotate(-3deg)}12%{transform:rotate(3deg)}18%{transform:rotate(-2deg)}24%{transform:rotate(0)}}
+.box{position:absolute;left:4%;right:4%;bottom:0;height:72%;background:#141413;border:3px solid #2e2e2a;border-radius:6px;
+  background-image:repeating-linear-gradient(45deg,rgba(43,219,226,.06) 0 10px,transparent 10px 20px);box-shadow:0 30px 60px -20px rgba(224,36,154,.45)}
+.lid{position:absolute;left:0;right:0;top:14%;height:20%;background:#1b1b19;border:3px solid #34342f;border-radius:6px;z-index:3;
+  transform-origin:20% 100%;transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity .9s}
+.rv{position:absolute;top:14%;bottom:0;left:calc(50% - 16px);width:32px;background:repeating-linear-gradient(180deg,var(--pink) 0 12px,#b81c7e 12px 24px);z-index:4;transition:transform .7s ease-in,opacity .7s}
+.rh{position:absolute;left:4%;right:4%;top:58%;height:30px;background:repeating-linear-gradient(90deg,var(--pink) 0 12px,#b81c7e 12px 24px);z-index:2;transition:transform .7s ease-in,opacity .7s}
+.bow{position:absolute;top:0;left:50%;width:120px;height:62px;transform:translateX(-50%);z-index:5;transition:transform .8s ease-in,opacity .8s}
+.bow i{position:absolute;bottom:0;width:58px;height:46px;border:10px solid var(--pink);border-radius:50% 50% 8px 50%}
+.bow i:first-child{left:0;transform:rotate(-18deg)}.bow i:last-child{right:0;transform:scaleX(-1) rotate(-18deg)}
+.bow b{position:absolute;left:50%;bottom:2px;width:24px;height:24px;margin-left:-12px;background:#ff3fb0;border-radius:4px;box-shadow:0 0 18px var(--pink)}
+.tag{position:absolute;right:-10%;white-space:nowrap;top:40%;z-index:6;background:var(--ink);color:#111;font-family:'VT323',monospace;font-size:20px;letter-spacing:2px;padding:2px 10px;border-radius:3px;transform:rotate(9deg);box-shadow:0 6px 14px rgba(0,0,0,.5);transition:opacity .4s}
+.open .pkg{animation:none;cursor:default}
+.open .bow{transform:translate(-50%,-220px) rotate(40deg);opacity:0}
+.open .rv{transform:translateY(-140%);opacity:0}
+.open .rh{transform:translateX(140%);opacity:0}
+.open .lid{transform:translate(-30px,-120px) rotate(-35deg);opacity:0;transition-delay:.25s}
+.open .tag,.open .hint{opacity:0}
+.gone .pkg{transform:scale(.6);opacity:0;transition:transform .6s,opacity .6s}
+</style>
+<div class="stage" id="stage">
+  <div class="from">VON <b>SNAD</b> <i>//</i> <b>INDUSTRIES</b></div>
+  <button class="pkg" id="pkg" aria-label="Geschenk auspacken">
+    <div class="box"></div>
+    <div class="rh"></div>
+    <div class="lid"></div>
+    <div class="rv"></div>
+    <div class="bow"><i></i><i></i><b></b></div>
+    <div class="tag">FÜR DICH, BRU</div>
+  </button>
+  <div class="hint" id="hint">ANTIPPEN ZUM AUSPACKEN</div>
+</div>
+
+<style>
+.card{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:20px;pointer-events:none;opacity:0;transition:opacity .6s}
+.card.show{opacity:1;pointer-events:auto}
+.sheet{width:min(560px,100%);max-height:100%;overflow:auto;background:rgba(12,12,11,.94);border:2px solid #2e2e2a;border-radius:12px;padding:clamp(22px,5vw,40px);
+  box-shadow:0 0 80px -20px rgba(224,36,154,.55);transform:translateY(30px) scale(.96);transition:transform .7s cubic-bezier(.2,1.3,.4,1)}
+.card.show .sheet{transform:none}
+.mc{font-family:'VT323',monospace;font-size:clamp(40px,10.5vw,76px);line-height:.85;letter-spacing:1px}
+.mc span{color:var(--pink);text-shadow:0 0 26px rgba(224,36,154,.5)}
+.what{margin-top:20px;font-size:16px;color:#d9d3c8}
+.what b{color:var(--cyan)}
+.name{font-family:'VT323',monospace;font-size:clamp(40px,9vw,58px);line-height:1;color:var(--lime);letter-spacing:2px;margin-top:22px;text-shadow:0 0 22px rgba(191,255,1,.35)}
+.sub{font-size:13px;color:var(--dim)}
+.code{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.code .c{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;border:2px solid var(--pink);border-radius:9px;padding:6px 14px;background:#0c0c0c}
+.code .c small{font-size:12px;color:var(--dim)}
+.code .c span{font-family:'VT323',monospace;font-size:clamp(28px,8vw,36px);letter-spacing:4px;color:var(--ink);white-space:nowrap}
+@media(max-width:480px){.code .c{flex-basis:100%}.code .copy{flex:1}}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:9px;font-family:'VT323',monospace;font-size:24px;letter-spacing:2px}
+.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.copy{border:2px solid #444;color:var(--ink)}
+.copy.ok{border-color:var(--lime);color:var(--lime)}
+.steps{margin-top:22px;list-style:none;display:grid;gap:16px;font-size:15px;color:#d9d3c8}
+.steps .k{font-family:'VT323',monospace;font-size:24px;color:var(--pink);letter-spacing:3px;font-weight:400}
+.steps .go,.steps .code{margin-top:10px}.steps .url{display:block}
+.steps li{display:grid;grid-template-columns:28px 1fr}
+.steps li::before{content:attr(data-n);font-family:'VT323',monospace;font-size:20px;color:var(--pink)}
+.go{width:100%;background:var(--pink);color:#0a0a0a;font-size:28px}
+.go:hover{filter:brightness(1.12)}
+.url{margin-top:8px;font-size:12px;color:var(--dim);text-align:center;overflow-wrap:anywhere}
+.sig{margin-top:20px;font-family:'VT323',monospace;font-size:22px;color:var(--dim);letter-spacing:2px}
+.again{all:unset;cursor:pointer;margin-top:10px;font-size:12px;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+</style>
+<section class="card" id="card" aria-live="polite">
+  <div class="sheet">
+    <div class="mc">FROHE<br><span>WEIHNACHTEN</span></div>
+    <p class="what">Ich habe dir etwas hinterlegt. Was es ist, verrate ich nicht. So findest du es:</p>
+    <ol class="steps">
+      <li data-n="1"><span>Am Computer die Seite öffnen. Am Handy klappt es nicht.
+        <a class="btn go" href="https://snadbreugen.github.io/snad-industries/" target="_blank" rel="noopener">ZUR SEITE</a>
+        <span class="url">snadbreugen.github.io/snad-industries</span></span></li>
+      <li data-n="2"><span>Gleich nach dem Öffnen, noch vor LIGHTS ON, auf der Tastatur <b class="k">OLE</b> tippen. Es gibt kein Feld, einfach lostippen. Der Schalter blinkt kurz pink.</span></li>
+      <li data-n="3"><span>LIGHTS ON drücken und warten, bis das Paket auftaucht.</span></li>
+      <li data-n="4"><span>Im Paket diesen Code eingeben und OPEN drücken:
+        <span class="code">
+          <span class="c"><small>CODE</small><span id="codeTxt">OLONRO26</span></span>
+          <button class="btn copy" id="copy">KOPIEREN</button>
+        </span></span></li>
+    </ol>
+    <div class="sig">Dein Bruder</div>
+    <button class="again" id="again">wieder einpacken</button>
+  </div>
+</section>
+
+<script>
+{
+// falling pixels, same family as the showroom rain
+const cv=document.getElementById('sky'),ctx=cv.getContext('2d');
+const COLS=['#2BDBE2','#E0249A','#BFFF01','#F08020','#FFB228','#f2efe6','#b78cff'];
+let W,H,dpr,burst=0;
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}
+size();addEventListener('resize',size);
+const P=[];
+function spawn(x,y,vx,vy,fast){P.push({x,y,vx,vy,s:(fast?3:2)*dpr,c:COLS[(Math.random()*COLS.length)|0],t:fast?10:4,a:fast?1:.6,g:0})}
+function frame(){
+  ctx.clearRect(0,0,W,H);
+  if(P.length<60&&Math.random()<.22){const f=Math.random()<.5;spawn(Math.random()*W,-10*dpr,(Math.random()-.5)*1.2*dpr,((f?4:1.3)+Math.random()*2.4)*dpr,f)}
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;
+    for(let t=p.t;t>=0;t--){ctx.globalAlpha=p.a*(1-t/(p.t+1));ctx.fillStyle=p.c;ctx.fillRect(p.x-p.vx*t,p.y-p.vy*t,p.s,p.s)}
+    if(p.y>H+20*dpr||p.x<-40||p.x>W+40)P.splice(i,1)}
+  ctx.globalAlpha=1;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function explode(){const cx=W/2,cy=H*.48;for(let i=0;i<140;i++){const a=Math.random()*Math.PI*2,v=(3+Math.random()*9)*dpr;const p={x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4*dpr,s:3*dpr,c:COLS[i%COLS.length],t:8,a:1,g:.18*dpr};P.push(p)}}
+
+// chime, played only after a tap
+let ac=null;
+function chime(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const now=ac.currentTime,notes=[523.25,659.25,783.99,1046.5,1318.5];
+    const master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);
+    notes.forEach((f,i)=>{const t=now+i*.09,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+      o.type='square';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.9);
+      o.connect(g);o2.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+1);o2.stop(t+1)});
+  }catch(e){}
+}
+function blip(f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.15)}catch(e){}}
+
+const stage=document.getElementById('stage'),pkg=document.getElementById('pkg'),card=document.getElementById('card');
+let opened=false;
+pkg.addEventListener('click',()=>{
+  if(opened)return;opened=true;
+  stage.classList.add('open');chime();
+  setTimeout(explode,350);
+  setTimeout(()=>{stage.classList.add('gone');card.classList.add('show')},1100);
+});
+document.getElementById('again').addEventListener('click',()=>{
+  card.classList.remove('show');stage.classList.remove('gone');
+  setTimeout(()=>{stage.classList.remove('open');opened=false},300);
+});
+const copy=document.getElementById('copy');
+copy.addEventListener('click',async()=>{
+  const code=document.getElementById('codeTxt').textContent;
+  try{await navigator.clipboard.writeText(code);copy.textContent='KOPIERT';copy.classList.add('ok');blip(1320)}
+  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('codeTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);copy.textContent='MARKIERT'}
+  setTimeout(()=>{copy.textContent='KOPIEREN';copy.classList.remove('ok')},2000);
+});
+}
+</script>
+</body>
+</html>
