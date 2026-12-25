@@ -274,7 +274,7 @@
   <div id="apps"></div>
 
   <footer>
-    <div>SNAD.INDUSTRIES v1.8.0 &nbsp;//&nbsp; modules loaded</div>
+    <div>SNAD.INDUSTRIES v1.8.2 &nbsp;//&nbsp; modules loaded</div>
     <div><a href="https://www.audiotool.com/user/sandburgen" target="_blank" rel="noopener">audiotool.com/user/sandburgen</a></div>
   </footer>
 </div>
@@ -399,6 +399,7 @@ const apps=[
    feat:["Two detuned saw engines","Moving filter with scream and dirt","Squash and motion shaping","Superman-styled panel","FMX plugin for Audiotool"]}
 ];
 
+const VOICES_ON=false;   // tile voice-overs, captions and the guide thread: off until the new voices exist
 const host=document.getElementById("apps");
 apps.forEach(a=>{
   const sec=document.createElement("section");
@@ -413,7 +414,7 @@ apps.forEach(a=>{
       </div>
       ${a.url?`<a class="open" href="${a.url}" target="_blank" rel="noopener">Open ↗</a>`:a.plug?`<a class="open" href="${a.plug}" target="_blank" rel="noopener">In Audiotool ↗</a>`:`<span class="open soon">${a.note||"In Audiotool"}</span>`}
     </div>`;
-  if(a.voice){
+  if(VOICES_ON && a.voice){
     const frame=sec.querySelector(".frame");
     const sayEl=frame.querySelector(".say");
     let hoverTimer=null;
@@ -921,7 +922,7 @@ function tubeSound(){
 // ── guided thread tour: a thin glowing thread from the cursor to the next banner ──
 (function(){
   const frames=[...document.querySelectorAll(".frame")];
-  if(!frames.length) return;
+  if(!VOICES_ON || !frames.length) return;
   const cv=document.createElement("canvas");
   cv.id="thread"; cv.setAttribute("aria-hidden","true");
   cv.style.cssText="position:fixed;inset:0;z-index:92;pointer-events:none";
@@ -969,7 +970,7 @@ function tubeSound(){
     ctx.clearRect(0,0,innerWidth,innerHeight);
     if(window.__tourReady && !touch && mx!=null){
       let ti=-1;
-      for(let i=0;i<frames.length;i++){ if(frames[i].dataset.done!=="1"){ ti=i; break; } }
+      for(let i=0;i<frames.length;i++){ if(typeof apps!=="undefined" && apps[i] && !apps[i].voice) continue; if(frames[i].dataset.done!=="1"){ ti=i; break; } }   // only banners with a voice
       if(ti>=0){
         appear=Math.min(1,appear+0.04);
         const r=frames[ti].getBoundingClientRect();
