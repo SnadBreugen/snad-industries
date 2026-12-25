@@ -12,7 +12,7 @@
 <style>
   :root{--bg:#0a0a0a;--fg:#e8e6dd;--dim:#76766e;--line:#222220;
     --orange:#F08020;--cyan:#2BDBE2;--magenta:#E0249A;--lime:#BFFF01;--amber:#FFB228;--mint:#00f5c4;--red:#C5291C;--burnt:#E8743A;
-    --brach:#ffd21a;--pulv:#b07a52;--kamp:#e6ff1a;--stomp:#d6409f;--demul:#19d9c8;--drex:#ff2785;--snadpad:#ffb020;--stompii:#93ecc9;--reese:#2d6cff;
+    --brach:#ffd21a;--pulv:#b07a52;--kamp:#e6ff1a;--stomp:#d6409f;--demul:#19d9c8;--drex:#ff2785;--snadpad:#ffb020;--stompii:#93ecc9;--reese:#2d6cff;--vollb:#2BDBE2;--horst:#ff6a1a;--tm3k:#ffd100;--fuzz:#e4322b;--rors:#d4222b;--kick:#ffd21f;--scream:#4dff3a;--valv:#8fd3f7;--morph:#b8a4ff;--hawk:#ff6a1e;--pxv:#ff3fb0;--kreis:#5dff6a;
     --kw:#A375F7;--str:#83DD3F;--fn:#2BDBE2;--com:#5f5f57;}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;scrollbar-gutter:stable}
@@ -46,9 +46,11 @@
   .txframe iframe,.txframe #txplayer{position:absolute;inset:0;width:100%;height:100%;border:0}
   .txcap{margin-top:8px;font-size:12px;color:var(--dim);letter-spacing:1px}
   /* gift: encrypted download behind a code */
+  .gift{display:none}
+  body.giftmode .gift{display:grid}
   .gift{position:relative;margin:56px 0 12px;border:2px solid #2a2a26;border-radius:10px;overflow:hidden;
     background:radial-gradient(70% 120% at 85% 50%,rgba(224,36,154,.16),transparent 60%),radial-gradient(60% 100% at 10% 0%,rgba(43,219,226,.10),transparent 60%),#0b0b0a;
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding:clamp(22px,4vw,44px)}
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding:clamp(22px,4vw,44px)}
   .gift .ribbon{position:absolute;top:0;bottom:0;right:22%;width:22px;background:repeating-linear-gradient(180deg,#E0249A 0 14px,#b81c7e 14px 28px);opacity:.55}
   .gift .ribbon2{position:absolute;left:0;right:0;top:56%;height:22px;background:repeating-linear-gradient(90deg,#E0249A 0 14px,#b81c7e 14px 28px);opacity:.35}
   .gift .gk{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:10px}
@@ -75,6 +77,8 @@
   .gift.ok .gmsg{color:var(--lime)}
   @keyframes giftShake{0%,100%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
   @media(max-width:760px){.gift{grid-template-columns:1fr}.gift .ribbon{right:12%}}
+  #starter.giftok .sw{color:#E0249A!important;border-color:#E0249A!important;box-shadow:0 0 30px rgba(224,36,154,.6)!important}
+  #starter.giftok .sw .bulb{background:#E0249A!important;box-shadow:0 0 16px 3px rgba(224,36,154,.8)!important}
   .code{font-size:15px;line-height:1.85;white-space:pre-wrap}
   .code .kw{color:var(--kw)}.code .str{color:var(--str)}.code .fn{color:var(--fn)}.code .com{color:var(--com);font-style:italic}.code .p{color:var(--dim)}
   .leadnote{font-size:13px;color:var(--dim);border-left:2px solid var(--line);padding-left:16px}
@@ -270,13 +274,49 @@
   <div id="apps"></div>
 
   <footer>
-    <div>SNAD.INDUSTRIES v1.7.1 &nbsp;//&nbsp; modules loaded</div>
+    <div>SNAD.INDUSTRIES v1.8.0 &nbsp;//&nbsp; modules loaded</div>
     <div><a href="https://www.audiotool.com/user/sandburgen" target="_blank" rel="noopener">audiotool.com/user/sandburgen</a></div>
   </footer>
 </div>
 
 <script>
 const apps=[
+  {file:"cover-kreisler.html", name:"kreisler", sym:"Ks", kind:"loop mangler", ac:"--kreis",
+   desc:"Captures your audio in time with the song and mangles it bar by bar: reverse, stutter, tape stop, pitch, varispeed, grain and more, triggered by patterns and chance.",
+   feat:["Song-synced audio capture","Reverse, stutter, tape stop, pitch, varispeed, grain","Patterns with chance per step","Filter, drive and width","FMX plugin for Audiotool"]},
+  {file:"cover-pxverb.html", name:"pxverb", sym:"Px", kind:"reverb", ac:"--pxv",
+   desc:"A reverb you can draw. Hall modes, early reflection taps you place by hand, decay per frequency band, shimmer, freeze and sidechain ducking.",
+   feat:["Hall modes","Draw your own early reflection taps","Decay per frequency band","Shimmer and freeze","Sidechain ducking"]},
+  {file:"cover-hawkie-talkie.html", name:"hawkie talkie", sym:"Ht", kind:"project chat", ac:"--hawk",
+   desc:"A chat for shared projects, right inside the Audiotool studio. Everyone in the project gets a color and can leave messages for the others.",
+   feat:["Chat inside the studio","Every player gets a color","Send, replay, clear","Made for collaborations"]},
+  {file:"cover-morphan2.html", name:"morphan²", sym:"Mo", kind:"spectral morph", ac:"--morph",
+   desc:"Morphs between two signals: A on the main input, B on the sidechain. Shape the result with color, structure and transients, and freeze either side.",
+   feat:["A on main, B on sidechain","Spectral morph with crossfade","Color, structure, transients","Freeze A and B","Fast or high quality"]},
+  {file:"cover-valverine.html", name:"valverine", sym:"Va", kind:"sidechain carve", ac:"--valv",
+   desc:"Carves room in the beat wherever the vocals sit. The beat goes into main, the vocals into the sidechain, and the spectrum makes space on its own.",
+   feat:["Beat on main, vocals on sidechain","Spectral carve","Vocal ride","Imprint mode","Stereo, mid or side"]},
+  {file:"cover-screamfist.html", name:"screamfist", sym:"Sf", kind:"amp", ac:"--scream", plug:"https://audiotool.github.io/a-plugins/screamfist-snamp/",
+   desc:"An amp for any signal, from clean to fuzz, with noise gate, tone stack, cabinet, chorus, vibrato and spring reverb.",
+   feat:["Clean, crunch, high gain, fuzz","Noise gate","3-band tone stack","Bass or guitar cabinet","Chorus, vibrato, spring reverb"]},
+  {file:"cover-kickass.html", name:"kickass", sym:"Ka", kind:"drum kit", ac:"--kick", plug:"https://audiotool.github.io/a-plugins/kickass-drum-kit/",
+   desc:"A sampled drum kit in two flavors, clean and hard, with level, tune and decay per pad, drive and a deep chamber reverb.",
+   feat:["Two kits: clean and hard","Level, tune, decay per pad","Pan and drive","Chamber reverb"]},
+  {file:"cover-rorschach.html", name:"rorschach", sym:"Ro", kind:"electric guitars", ac:"--rors", plug:"https://audiotool.github.io/a-plugins/rorschach-v0-1-8/",
+   desc:"Four sampled electric guitars, from hollowbody to archtop, through a built-in amp with spring reverb and vibrato.",
+   feat:["Four sampled electric guitars","Built-in amp","Spring reverb","Vibrato"]},
+  {file:"cover-fuzzler.html", name:"fuzzler", sym:"Fz", kind:"bass guitars", ac:"--fuzz", plug:"https://audiotool.github.io/a-plugins/fuzzler-bass-guitars/",
+   desc:"Four sampled bass guitars through a built-in amp: clean, drive or fuzz, with tone stack, compressor, envelope filter and chorus.",
+   feat:["Four sampled bass guitars","Clean, drive, fuzz","3-band tone stack","Compressor and envelope filter","Chorus"]},
+  {file:"cover-tonematrix-3000.html", name:"tonematrix 3000", sym:"Tm", kind:"sine grid sequencer", ac:"--tm3k", plug:"https://audiotool.github.io/a-plugins/tonematrix-3000-sine-grid-sequencer/",
+   desc:"The classic 16 x 16 tone grid, grown up: chords, ratchets, two bars, octave, reverse and slide.",
+   feat:["16 x 16 grid with sine voice","Chords","Ratchets in 1/32 and 1/64","Two bars","Octave, reverse, slide"]},
+  {file:"cover-horst.html", name:"hørst", sym:"Hs", kind:"blabber machine", ac:"--horst", plug:"https://audiotool.github.io/a-plugins/horst-formant-filter/",
+   desc:"Type the words, play the notes, and it speaks them back word by word, locked to the beat. Five sources to talk through.",
+   feat:["Type text, play notes","Word by word on a 16th grid","Five sound sources","Formant, resonance, glide, swing"]},
+  {file:"cover-vollbruch.html", name:"vollbruch", sym:"Vb", kind:"synth rack", ac:"--vollb", plug:"https://audiotool.github.io/a-plugins/vollbruch/",
+   desc:"A modular synth for Audiotool. Two oscillators, a resonant filter, envelopes, LFOs and a DIRT stage, all patched with cables, plus a 32-step sequencer that runs with your song.",
+   feat:["Patch everything with cables","32-step sequencer with probability and quantizer","Load SOUND and PATTERN separately","LEARN mode explains every knob and jack"]},
   {file:"cover-snampler.html", name:"snampler", sym:"Sn", kind:"sample rig", ac:"--burnt", voice:"voice-snampler.mp3", len:4.83,
    say:"Feed it a moment. It returns a thousand smaller ones.",
    url:"https://snadbreugen.github.io/snampler/",
@@ -1188,6 +1228,31 @@ window.addEventListener("resize",()=>{ if(document.body.classList.contains("froz
   function tone(f,d){ try{ if(typeof actx==="undefined"||!actx) return; const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
     o.type="square"; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.1,t+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
     o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+d+0.02); }catch(e){} }
+  // hidden trigger: typing the word on the keyboard (no field) reveals the gift block
+  const TRIG="6483f7730b7b5b47c25ce5086c968d0487c6f95b38b0bf99e7837fa055c8fab3";
+  let typed="";
+  async function sha(t){ const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+  addEventListener("keydown",async e=>{
+    if(document.body.classList.contains("giftmode")) return;
+    if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if(e.key.length!==1||!/[a-z0-9]/i.test(e.key)) return;
+    typed=(typed+e.key.toUpperCase()).slice(-3);
+    if(typed.length===3 && await sha(typed)===TRIG){
+      typed=""; document.body.classList.add("giftmode");
+      const st=document.getElementById("starter");
+      if(st){ st.classList.add("giftok"); setTimeout(()=>st.classList.remove("giftok"),900); }
+      else setTimeout(()=>box.scrollIntoView({behavior:"smooth",block:"center"}),150);
+      tone(880,0.08); setTimeout(()=>tone(1320,0.12),110);
+    }
+  });
+  // after LIGHTS ON, bring the package into view
+  new MutationObserver(()=>{
+    if(document.body.classList.contains("lightson") && document.body.classList.contains("giftmode") && !box.dataset.shown){
+      box.dataset.shown="1";
+      setTimeout(()=>box.scrollIntoView({behavior:"smooth",block:"center"}),4200);
+    }
+  }).observe(document.body,{attributes:true,attributeFilter:["class"]});
+
   let denyT=null;
   form.addEventListener("submit",async e=>{
     e.preventDefault();
